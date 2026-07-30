@@ -12,7 +12,7 @@ export class PostsService {
 
   async getPosts() {
     return this.database.query.posts.findMany({
-      with: { user: true },
+      with: { user: true, postsToCategories: true },
     });
   }
 

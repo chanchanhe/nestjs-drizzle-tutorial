@@ -5,6 +5,7 @@ import { Pool } from 'pg';
 import { DATABASE_CONNECTION } from 'src/database/database-connection';
 import * as userSchema from '../users/schema';
 import * as postsSchema from '../posts/schema';
+import * as categoriesSchema from '../categories/schema';
 
 @Module({
   providers: [
@@ -18,6 +19,7 @@ import * as postsSchema from '../posts/schema';
           schema: {
             ...userSchema,
             ...postsSchema,
+            ...categoriesSchema,
           },
         });
       },
