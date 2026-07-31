@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { CreatePostRequest } from 'src/posts/dto/create-post.request';
 import { PostsService } from 'src/posts/posts.service';
 
@@ -9,6 +9,19 @@ export class PostsController {
   @Get()
   async getPosts() {
     return this.postsService.getPosts();
+  }
+
+  @Patch(':id')
+  async updatePost(
+    @Param('id') postId: string,
+    @Body() request: { content: string },
+  ) {
+    return this.postsService.updatePost(parseInt(postId), request);
+  }
+
+  @Get(':id')
+  async getPost(@Param('id') postId: string) {
+    return this.postsService.getPost(parseInt(postId));
   }
 
   @Post()
