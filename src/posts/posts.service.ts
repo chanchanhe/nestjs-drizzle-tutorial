@@ -3,12 +3,14 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DATABASE_CONNECTION } from 'src/database/database-connection';
 import * as schema from './schema';
 import { eq } from 'drizzle-orm';
+import { CategoriesService } from 'src/categories/categories.service';
 
 @Injectable()
 export class PostsService {
   constructor(
     @Inject(DATABASE_CONNECTION)
     private readonly database: NodePgDatabase<typeof schema>,
+    private readonly categoriesService: CategoriesService,
   ) {}
 
   async getPosts() {
@@ -31,7 +33,31 @@ export class PostsService {
     });
   }
 
-  async createPost(post: typeof schema.posts.$inferInsert) {
-    await this.database.insert(schema.posts).values(post);
+  async createPost(post: typeof schema.posts.$inferInsert, category?: string) {
+    await this.database.transaction(async (tx) => {
+      const posts = await this.database
+        .insert(schema.posts)
+        .values(post)
+        .returning({
+          id: schema.posts.id,
+        });
+
+      if (category) {
+        const { id } = await this.categoriesService.createCategory(
+          {
+            name: category as string,
+          },
+          tx,
+        );
+
+        await this.categoriesService.addToPost(
+          {
+            postId: posts[0].id,
+            categoryId: id,
+          },
+          tx,
+        );
+      }
+    });
   }
 }

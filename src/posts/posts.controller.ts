@@ -26,6 +26,12 @@ export class PostsController {
 
   @Post()
   async createPost(@Body() request: CreatePostRequest) {
-    return this.postsService.createPost(request);
+    return this.postsService.createPost(
+      {
+        content: request.content,
+        userId: request.userId,
+      },
+      request.category,
+    );
   }
 }
